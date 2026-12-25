@@ -1,0 +1,26 @@
+name: repetir
+on: { push: { branches: [pruebas-repetidas] } }
+permissions: { contents: read }
+jobs:
+  repetir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { api: [33, 36], vez: [1, 2, 3, 4] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: GUION=repetir.py bash android/pruebas/correr.sh $(ls android/entrega/*.apk | sort -V | tail -1) salida
+      - if: always()
+        name: Lo que pasó alrededor de cada falla
+        run: |
+          grep -aE 'configuration_changed|wm_finish_activity|wm_destroy_activity|wm_relaunch|wm_create_activity|wm_set_resumed|am_proc_died|am_kill|wm_new_intent|input_focus|RequestRole|PermissionController|am_crash|am_anr|wm_on_top_resumed|ConfigChange' salida/eventos.txt | cut -c1-260 | tail -n +1 | head -900
