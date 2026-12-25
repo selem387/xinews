@@ -139,6 +139,7 @@ una_nota = '|'.join(re.escape(t[:24]) for t in titulos)
 previo = sh("cmd shortcut get-default-launcher 2>/dev/null | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1")
 print('Android', SDK, f'{ANCHO}x{ALTO}', 'inicio de fábrica:', previo, flush=True)
 adb('logcat', '-c', ok=False)
+subprocess.Popen(['adb', 'logcat', '-b', 'events,main,system,crash', '-v', 'time'], stdout=open(f'{SALIDA}/eventos.txt', 'wb'))
 
 
 @paso('se instala')
@@ -324,6 +325,7 @@ def _():
         except AssertionError:
             # El paso anterior cambia tamaño y modo oscuro; si el sistema lo aplica tarde, la pantalla se rehace y el menú se cierra.
             if intento: raise
+            foto('AVISO-menu'); print('  toque:', sh('date'), sh('dumpsys input | grep -i touchmode; dumpsys window | grep -iE "touchmode|mCurrentFocus"'))
             print('  aviso: el menú se cerró y se volvió a abrir', flush=True)
     time.sleep(1.5); foto('16-fabrica-permiso')
     esperar('agregar|añadir|^add', 10, fuera=True)

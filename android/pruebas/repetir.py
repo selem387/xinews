@@ -38,25 +38,7 @@ def abre():
 adb('install', '-r', APK, t=180); sh('settings put global mxnews_sin_metricas 1')
 abre(); time.sleep(8)
 
-# 2. Menú, sin cambiar nada.
-def menu(prueba, i):
-    n = buscar('Más opciones', pkg=PKG)
-    if not n: abre(); n = esperar('Más opciones', pkg=PKG)
-    antes = ventana(); tocar(n); vista = [ventana()]
-    bien, d = vigila(popup, 6, i % 2 == 0); vista.append(ventana())
-    if bien and not hay_menu(): bien, d = False, 'hay ventana pero sin renglones'
-    anota(prueba, i, bien, f'toque {n.cx},{n.cy} | {d}' + ('' if bien else f' | antes {antes} | después {vista}'))
-    if popup(): tecla('KEYCODE_BACK')
-for i in range(20): menu('menu', i)
-
-fabrica = sh("cmd shortcut get-default-launcher 2>/dev/null | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1")
-grande = (ANCHO, ALTO)
-for i in range(20):  # la misma secuencia de la prueba que falló
-    sh(f'cmd package set-home-activity {PKG}/.lanzador.HomeActivity'); tecla('KEYCODE_HOME')
-    sh('cmd uimode night yes; wm size 720x1440; wm density 320'); time.sleep(5); tecla('KEYCODE_HOME'); time.sleep(3)
-    sh('wm size reset; wm density reset; cmd uimode night no'); time.sleep(5); tecla('KEYCODE_HOME')
-    sh(f'cmd package set-home-activity {fabrica}'); time.sleep(1); tecla('KEYCODE_HOME'); abre()
-    menu('menu-tras-cambio', i)
-
-for p, r in cuenta.items(): print(f'RESUMEN Android {SDK} {p}: {sum(r)} de {len(r)}', flush=True)
-e = errores(); print('RESUMEN cierres de la app:', len(e), flush=True)
+# ¿El resaltado de los tres puntos distingue un toque que llegó de uno que no?
+modo = lambda: ' '.join(re.findall(r'(?:TouchMode|InTouchMode|inTouchMode)[^\n]{0,40}', sh('dumpsys input; dumpsys window | grep -i touchmode')))[:300]
+tecla('KEYCODE_HOME'); abre(); nodos(); foto('a-tras-tecla'); print('tras tecla de inicio:', modo(), flush=True)
+sh(f'input tap {ANCHO // 3} {int(ALTO * .083)}'); time.sleep(1); foto('b-tras-toque'); print('tras un toque:', modo(), flush=True)

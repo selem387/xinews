@@ -1,11 +1,11 @@
 name: repetir
 on: { push: { branches: [pruebas-repetidas] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   repetir:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [33, 36, 36], vez: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { api: [33, 36], vez: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -19,8 +19,24 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: GUION=repetir.py bash android/pruebas/correr.sh $(ls android/entrega/*.apk | sort -V | tail -1) salida
+          script: |
+            bash android/pruebas/correr.sh $(ls android/entrega/*.apk | sort -V | tail -1) salida
+            GUION=repetir.py bash android/pruebas/correr.sh $(ls android/entrega/*.apk | sort -V | tail -1) salida2
       - if: always()
-        name: Lo que pasó alrededor de cada falla
-        run: |
-          grep -aE 'configuration_changed|wm_finish_activity|wm_destroy_activity|wm_relaunch|wm_create_activity|wm_set_resumed|am_proc_died|am_kill|wm_new_intent|input_focus|input_interaction|motion|RequestRole|PermissionController|am_crash|am_anr|wm_on_top_resumed|ConfigChange' salida/eventos.txt | cut -c1-260 | tail -n +1 | head -6000
+        run: grep -aE 'input_interaction|input_focus|wm_finish_activity|wm_set_resumed|wm_relaunch|configuration_changed|am_kill.*permissioncontroller|wm_new_intent' salida/eventos.txt | cut -c1-260 | tail -400
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'r-${{ matrix.api }}-${{ matrix.vez }}', path: "salida*/*.png" }
+  fotos:
+    needs: repetir
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/f }
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout -q --orphan pruebas-fotos; git rm -rfq .
+          find /tmp/f \( -name 'AVISO*' -o -name 'FALLA*' -o -name '[ab]-tras*' \) | while read f; do cp "$f" "$(echo "${f#/tmp/f/}" | tr / _)"; done
+          git add -A; git commit -qm fotos; git push -qf origin pruebas-fotos
