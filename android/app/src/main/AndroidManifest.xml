@@ -80,6 +80,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".noticias.NotaActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:taskAffinity="mx.com.informadorweb.mxnews.nota" />
+
         <receiver
             android:name=".widget.Widget42"
             android:exported="true"

@@ -32,7 +32,7 @@ import mx.com.informadorweb.mxnews.widget.Widget42
 import mx.com.informadorweb.mxnews.widget.Widget44
 
 /** Portal, secciones y notas. Las rutas son "portal", "portal/Ciencia" y "nota/123". */
-class PortalActivity : ComponentActivity() {
+open class PortalActivity : ComponentActivity() {
     private val pila = mutableStateListOf<String>()
     private var esInicio by mutableStateOf(false)
 
@@ -74,9 +74,7 @@ class PortalActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         setIntent(i)
-        // Desde el ícono siempre se llega al portal, aunque lo último abierto fuera una nota del widget.
-        val ruta = rutaDe(i) ?: "portal".takeIf { i.action == Intent.ACTION_MAIN && pila.none { it.startsWith("portal") } }
-        ruta?.let { pila.clear(); pila.add(it) }
+        rutaDe(i)?.let { pila.clear(); pila.add(it) }
     }
 
     override fun onSaveInstanceState(o: Bundle) {
@@ -119,7 +117,8 @@ class PortalActivity : ComponentActivity() {
     }
 
     companion object {
-        fun intento(c: Context, ruta: String): Intent = Intent(c, PortalActivity::class.java)
+        fun intento(c: Context, ruta: String): Intent =
+            Intent(c, if (ruta.startsWith("nota/")) NotaActivity::class.java else PortalActivity::class.java)
             .setAction(Intent.ACTION_VIEW).setData(Uri.parse("mxnews://app/$ruta"))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
@@ -139,3 +138,6 @@ class PortalActivity : ComponentActivity() {
         }
     }
 }
+
+/** Las notas abiertas desde el widget o la pantalla menos uno van aparte: al volver se regresa ahí, y el ícono de la app siempre abre el portal. */
+class NotaActivity : PortalActivity()
