@@ -102,7 +102,21 @@ jobs:
           git checkout -q --orphan nueva; git rm -rfq .; cp /tmp/descarga/* .; git add -A
           if git rev-parse -q --verify FETCH_HEAD >/dev/null && git diff --cached --quiet FETCH_HEAD; then echo "sin cambios"; exit 0; fi
           git commit -qm "Descarga de ${GITHUB_SHA::7}"; git push -qf origin nueva:android-descarga
-      - name: Probar la liga pública
-        run: |
-          git checkout -q "$GITHUB_SHA"
-          for i in $(seq 20); do android/descarga/probar.sh https://intiviso.com /tmp/descarga/MX-News.apk && exit 0; sleep 20; done; exit 1
+
+  # Baja el APK de la liga pública y lo compara con el firmado. El servidor no atiende a algunas
+  # direcciones de GitHub: si no hay conexión queda un aviso; si contesta algo distinto, falla.
+  liga:
+    needs: descarga
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apk=$(ls android/entrega/MX-News-*.apk | sort -V | tail -1)
+          for i in $(seq 15); do
+            if curl -sS -o /dev/null --connect-timeout 15 https://intiviso.com/mxnews; then llega=1
+              android/descarga/probar.sh https://intiviso.com "$apk" && exit 0
+            fi
+            sleep 20
+          done
+          [ -n "${llega:-}" ] && exit 1
+          echo "::warning::Este equipo de GitHub no pudo conectarse a intiviso.com; la liga no se comprobó."
