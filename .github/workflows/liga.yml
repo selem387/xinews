@@ -1,0 +1,25 @@
+# Baja el APK de https://intiviso.com/mxnews y lo compara con el publicado en la rama android-descarga.
+# El servidor no atiende a algunas direcciones de GitHub: si no hay conexión queda un aviso;
+# si contesta algo distinto, falla.
+name: liga
+on:
+  workflow_call:
+  push:
+    branches: [android-app]
+    paths: ['android/descarga/probar.sh', '.github/workflows/liga.yml']
+permissions: { contents: read }
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git fetch -q origin android-descarga && git show FETCH_HEAD:MX-News.apk > /tmp/publicado.apk
+          for i in $(seq 15); do
+            if curl -sS -o /dev/null --connect-timeout 15 https://intiviso.com/mxnews; then llega=1
+              android/descarga/probar.sh https://intiviso.com /tmp/publicado.apk && exit 0
+            fi
+            sleep 20
+          done
+          [ -n "${llega:-}" ] && exit 1
+          echo "::warning::Este equipo de GitHub no pudo conectarse a intiviso.com; la liga no se comprobó."

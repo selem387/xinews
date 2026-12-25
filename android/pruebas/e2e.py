@@ -97,6 +97,7 @@ def paso(nombre):
             f(); err = None
         except Exception as e:  # se anota y se sigue, para ver todo lo que falla en una sola corrida
             err = f'{type(e).__name__}: {e}'
+            with open(f'{SALIDA}/FALLA-{len(resultados):02d}-logcat.txt', 'wb') as g: g.write(adb('logcat', '-d', '-t', '3000', ok=False))
             foto('FALLA-' + re.sub(r'\W+', '-', nombre)[:50])
         resultados.append((nombre, err))
         print(('✓' if err is None else '✗'), nombre, f'({time.time() - t:.0f}s)', (err or '')[:700], flush=True)
@@ -157,8 +158,14 @@ def _():
     tocar(esperar('^Activar$', pkg=PKG)); time.sleep(1.5)
     if SDK >= 29:
         foto('02-permiso-inicio')
-        tocar(esperar('^MX News( Inicio)?$', fuera=True)); foto('02b-elegido')
-        tocar(esperar('^(hacer|establecer|usar).*predeterminad[ao]$|^set as default$|^aceptar$|^ok$', fuera=True))
+        for intento in range(2):
+            tocar(esperar('^MX News( Inicio)?$', fuera=True)); foto('02b-elegido')
+            try: tocar(esperar('^(hacer|establecer|usar).*predeterminad[ao]$|^set as default$|^aceptar$|^ok$', fuera=True)); break
+            except AssertionError:
+                # Recién encendido, el emulador puede cerrar solo el cuadro del sistema; se vuelve a pedir como lo haría una persona.
+                a = buscar('^Activar$', pkg=PKG)
+                if intento or not a: raise
+                print('  aviso: el sistema cerró su cuadro y se volvió a pedir', flush=True); tocar(a); time.sleep(1.5)
     else:
         foto('02-permiso-inicio')
         tocar(esperar('^MX News Inicio$', fuera=True)); n = buscar('^siempre$', fuera=True)
@@ -311,7 +318,14 @@ def _():
         l = nodos()
         if buscar('Más opciones', lista=l) and not buscar('Agregar widget', lista=l): break
         tecla('KEYCODE_BACK'); sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(2)
-    tocar(esperar('Más opciones')); tocar(esperar('Agregar widget 4×2')); time.sleep(1.5); foto('16-fabrica-permiso')
+    for intento in range(2):
+        tocar(esperar('Más opciones'))
+        try: tocar(esperar('Agregar widget 4×2', 10)); break
+        except AssertionError:
+            # El paso anterior cambia tamaño y modo oscuro; si el sistema lo aplica tarde, la pantalla se rehace y el menú se cierra.
+            if intento: raise
+            print('  aviso: el menú se cerró y se volvió a abrir', flush=True)
+    time.sleep(1.5); foto('16-fabrica-permiso')
     esperar('agregar|añadir|^add', 10, fuera=True)
     tocar(max((n for n in nodos() if n.pkg != PKG and re.search('agregar|añadir|^add', n.texto, re.I)), key=lambda n: n.cy)); time.sleep(2); tecla('KEYCODE_HOME')
     for _ in range(3):
