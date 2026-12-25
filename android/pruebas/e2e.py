@@ -103,6 +103,21 @@ def paso(nombre):
     return deco
 
 
+def permiso():
+    n = buscar('^crear$|^create$|^permitir$|^allow$')
+    if n: tocar(n)
+    time.sleep(1.5)
+
+
+def widget_vivo():
+    fin = time.time() + 45
+    while time.time() < fin:
+        l = nodos()
+        if buscar('^EN VIVO$', lista=l) and buscar(una_nota, lista=l): return
+        time.sleep(1.5)
+    raise AssertionError('el widget no mostró noticias: ' + str([x.texto for x in nodos() if x.texto]))
+
+
 IZQ, DER, MED = ANCHO * .12, ANCHO * .9, ALTO * .5
 a_noticias = lambda: deslizar(IZQ + ANCHO * .1, ALTO * .42, DER, ALTO * .42)
 
@@ -201,7 +216,7 @@ def _():
 def _():
     deslizar(ANCHO / 2, ALTO * .62, ANCHO / 2, ALTO * .2)
     campo = esperar('Buscar apps', 5, PKG); time.sleep(1); foto('08-apps')
-    tocar(campo); sh('input text ' + ('ajustes' if sh('getprop persist.sys.locale').startswith('es') else 'settings')); time.sleep(1.5)
+    tocar(campo); sh('input text ' + ('config' if sh('getprop persist.sys.locale').startswith('es') else 'settings')); time.sleep(1.5)
     n = [x for x in nodos() if re.fullmatch('ajustes|configuraci[oó]n|settings', x.texto, re.I) and x.pkg == PKG and x.cy > campo.y2]
     assert n, 'no encontró Ajustes'
     tocar(n[0]); time.sleep(1.5); assert 'settings' in al_frente().lower(), al_frente()
@@ -213,21 +228,6 @@ def _():
     sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); tocar(esperar('Más opciones')); tocar(esperar('Agregar widget 4×2'))
     esperar('¿Agregar a la pantalla de inicio'); time.sleep(1); foto('09-agregar-widget'); tocar(esperar('^Agregar$')); permiso()
     tecla('KEYCODE_HOME'); widget_vivo(); time.sleep(4); foto('10-widget-4x2')
-
-
-def permiso():
-    n = buscar('^crear$|^create$|^permitir$|^allow$')
-    if n: tocar(n)
-    time.sleep(1.5)
-
-
-def widget_vivo():
-    fin = time.time() + 45
-    while time.time() < fin:
-        l = nodos()
-        if buscar('^EN VIVO$', lista=l) and buscar(una_nota, lista=l): return
-        time.sleep(1.5)
-    raise AssertionError('el widget no mostró noticias: ' + str([x.texto for x in nodos() if x.texto]))
 
 
 @paso('el selector de widgets agrega el 4×4')
@@ -283,7 +283,8 @@ def _():
     sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); esperar('EN VIVO')
     while not buscar('Más opciones'): tecla('KEYCODE_BACK')
     tocar(esperar('Más opciones')); tocar(esperar('Agregar widget 4×2')); time.sleep(1.5); foto('16-fabrica-permiso')
-    tocar(esperar('agregar|añadir|^add', 10)); time.sleep(2); tecla('KEYCODE_HOME')
+    esperar('agregar|añadir|^add', 10, fuera=True)
+    tocar(max((n for n in nodos() if n.pkg != PKG and re.search('agregar|añadir|^add', n.texto, re.I)), key=lambda n: n.cy)); time.sleep(2); tecla('KEYCODE_HOME')
     for _ in range(3):
         if buscar('^EN VIVO$'): break
         deslizar(DER, MED, IZQ, MED)

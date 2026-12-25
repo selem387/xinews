@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -154,6 +156,9 @@ fun MenosUno(visible: Boolean, clima: String?, ahora: ZonedDateTime, abrir: (Str
                 }
             }
         }
+        // Las notas pasan por debajo de la hora y de los botones del sistema sin encimarse.
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(c.fondo.copy(alpha = .95f)))
+        Box(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).fillMaxWidth().windowInsetsBottomHeight(WindowInsets.navigationBars).background(c.fondo.copy(alpha = .92f)))
     }
 }
 

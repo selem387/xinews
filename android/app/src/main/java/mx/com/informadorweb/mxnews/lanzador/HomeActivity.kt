@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
@@ -24,7 +25,10 @@ class HomeActivity : ComponentActivity() {
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        enableEdgeToEdge()
+        // Sin velo del sistema en la barra de navegación: el fondo de pantalla llega hasta abajo.
+        val nada = android.graphics.Color.TRANSPARENT
+        enableEdgeToEdge(SystemBarStyle.auto(nada, nada), SystemBarStyle.auto(nada, nada))
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent {
             Tema {
                 Inicio(
