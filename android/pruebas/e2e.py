@@ -143,10 +143,22 @@ print('Android', SDK, f'{ANCHO}x{ALTO}', 'inicio de fábrica:', previo, flush=Tr
 adb('logcat', '-c', ok=False)
 
 
+version = lambda: int(re.search(r'versionCode=(\d+)', sh(f'dumpsys package {PKG}')).group(1))
+
+
 @paso('se instala')
 def _():
     adb('install', '-r', '-g', APK, t=120)
     sh('settings put global mxnews_sin_metricas 1')
+
+
+@paso('se actualiza sobre la versión anterior')
+def _():
+    import glob
+    viejas = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../entrega/anteriores/*.apk')))
+    if not viejas: return
+    adb('uninstall', PKG, ok=False); adb('install', viejas[-1], t=180); v = version(); adb('install', '-r', APK, t=180)
+    print('  ', v, '→', version(), flush=True); assert version() >= v
 
 
 @paso('el portal abre con noticias en vivo')
