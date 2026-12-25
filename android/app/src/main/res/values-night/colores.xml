@@ -1,0 +1,12 @@
+<resources>
+    <color name="w_papel">#131C2E</color>
+    <color name="w_tinta">#EEF1F6</color>
+    <color name="w_gris">#A7AFBD</color>
+    <color name="w_linea">#2A3446</color>
+    <color name="w_marca">#EEF1F6</color>
+    <color name="w_patro">#2A2412</color>
+    <color name="w_patro_texto">#E0B84A</color>
+    <color name="w_chip">#22304A</color>
+    <color name="w_chip_texto">#EEF1F6</color>
+    <color name="ventana">#0B1220</color>
+</resources>

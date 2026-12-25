@@ -1,0 +1,5 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_fondo" android:clipToOutline="true">
+    <TextView android:id="@+id/aviso" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+        android:padding="16dp" android:text="@string/cargando" android:textColor="@color/w_gris" android:textSize="14sp" />
+</FrameLayout>

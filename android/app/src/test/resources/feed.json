@@ -1,0 +1,6 @@
+{"items":[
+{"id":801105,"tipo":"noticia","titulo":"Nota de prueba uno","resumen":"Resumen","categoria":"Ciencia","publicado_at":"2026-12-23T18:00:00.000Z","url":"https://informadorweb.com.mx/n1","imagen":"https://informadorweb.com.mx/1.png","imagen_hd":false,"miniatura":"http://informadorweb.com.mx/1.png","pie":null,"credito":"Xinhua","fuente":"Xinhua","ubicacion":null,"fotos":1,"lectura_min":2},
+{"id":811198,"tipo":"noticia","titulo":"Nota de prueba dos","resumen":"","categoria":"\"Cultura y Espectu00e1culos\"","publicado_at":null,"url":"https://informadorweb.com.mx/n2","imagen":null,"imagen_hd":true,"miniatura":null,"credito":"Xinhua/Autor","ubicacion":"Perú","fotos":6,"lectura_min":1},
+{"id":1,"tipo":"anuncio","marca":"Marca","sector":"Autos","titular":"Titular del anuncio","producto":"P","formato":"nativo","etiqueta":"Ejemplo de pauta","imagen":"https://api.xinews.informadorweb.com.mx/v1/img/ad/1","cta_url":"https://api.xinews.informadorweb.com.mx/v1/click/1"},
+{"tipo":"noticia","titulo":"Sin id: se descarta"}
+],"siguiente":24}

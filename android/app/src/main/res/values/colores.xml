@@ -1,0 +1,14 @@
+<resources>
+    <color name="rojo">#C3141E</color>
+    <color name="marino">#0F2340</color>
+    <color name="w_papel">#FFFFFF</color>
+    <color name="w_tinta">#141821</color>
+    <color name="w_gris">#5E6675</color>
+    <color name="w_linea">#EEF0F3</color>
+    <color name="w_marca">#141821</color>
+    <color name="w_patro">#FFF8E6</color>
+    <color name="w_patro_texto">#8A6A00</color>
+    <color name="w_chip">#F0F2F5</color>
+    <color name="w_chip_texto">#0F2340</color>
+    <color name="ventana">#F4F5F7</color>
+</resources>

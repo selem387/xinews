@@ -1,0 +1,15 @@
+<resources>
+    <string name="app">MX News</string>
+    <string name="inicio">MX News Inicio</string>
+    <string name="widget42">MX News 4×2</string>
+    <string name="widget44">MX News 4×4</string>
+    <string name="widget42_desc">Carrusel con las noticias más recientes</string>
+    <string name="widget44_desc">Última hora, nota principal y más titulares</string>
+    <string name="en_vivo">EN VIVO</string>
+    <string name="ultima_hora">ÚLTIMA HORA</string>
+    <string name="cargando">Cargando noticias…</string>
+    <string name="internacional">Internacional</string>
+    <string name="ciencia">Ciencia</string>
+    <string name="finanzas">Finanzas</string>
+    <string name="deportes">Deportes</string>
+</resources>
