@@ -109,7 +109,7 @@ fun MenosUno(visible: Boolean, clima: String?, ahora: ZonedDateTime, abrir: (Str
             item(key = "cabeza") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.SpaceBetween, androidx.compose.ui.Alignment.CenterVertically) {
-                        Marca(28.sp, c.marca); EnVivo(Rojo)
+                        Marca(28.sp, c.marca); EnVivo(Rojo, activo = visible)
                     }
                     Text(saludo(ahora.hour), Modifier.padding(top = 14.dp), color = c.tinta, style = titular(31.sp, FontWeight.SemiBold))
                     Text(fechaLarga(ahora) + (clima?.let { "   $it" } ?: ""), Modifier.padding(top = 4.dp), color = c.gris, style = texto(14.sp))

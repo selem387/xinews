@@ -28,14 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -79,11 +78,14 @@ fun Marca(tam: TextUnit, color: Color, modifier: Modifier = Modifier) = Text(
     modifier, color = color, style = titular(tam),
 )
 
+/** El punto solo late cuando se está viendo: en el escritorio, fuera de la vista, no debe gastar batería. */
 @Composable
-fun EnVivo(color: Color, punto: Color = color) {
-    val a by rememberInfiniteTransition(label = "vivo").animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "vivo")
+fun EnVivo(color: Color, punto: Color = color, activo: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(8.dp).alpha(a).background(punto, CircleShape))
+        if (activo) {
+            val a = rememberInfiniteTransition(label = "vivo").animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "vivo")
+            Box(Modifier.size(8.dp).graphicsLayer { alpha = a.value }.background(punto, CircleShape))
+        } else Box(Modifier.size(8.dp).background(punto, CircleShape))
         Text("EN VIVO", color = color, style = texto(11.sp, FontWeight.Bold).copy(letterSpacing = 0.9.sp))
     }
 }

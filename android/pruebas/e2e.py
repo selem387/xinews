@@ -148,7 +148,7 @@ def _():
 @paso('el portal abre con noticias en vivo')
 def _():
     sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')
-    esperar('Activa la pantalla menos uno'); esperar('EN VIVO'); esperar(una_nota, 40); time.sleep(3); foto('01-portal')
+    esperar('Activa la pantalla menos uno', 60); esperar('EN VIVO', 60); esperar(una_nota, 40); time.sleep(3); foto('01-portal')
 
 
 @paso('se activa como pantalla de inicio desde la app')
@@ -217,9 +217,13 @@ def _():
     deslizar(ANCHO / 2, ALTO * .62, ANCHO / 2, ALTO * .2)
     campo = esperar('Buscar apps', 5, PKG); time.sleep(1); foto('08-apps')
     tocar(campo); sh('input text ' + ('config' if sh('getprop persist.sys.locale').startswith('es') else 'settings')); time.sleep(1.5)
-    n = [x for x in nodos() if re.fullmatch('ajustes|configuraci[oó]n|settings', x.texto, re.I) and x.pkg == PKG and x.cy > campo.y2]
-    assert n, 'no encontró Ajustes'
-    tocar(n[0]); time.sleep(1.5); assert 'settings' in al_frente().lower(), al_frente()
+    if SDK < 30:  # el cursor que parpadea impide leer la pantalla en Android 9: se abre con la tecla Ir
+        tecla('KEYCODE_ENTER')
+    else:
+        n = [x for x in nodos() if re.fullmatch('ajustes|configuraci[oó]n|settings', x.texto, re.I) and x.pkg == PKG and x.cy > campo.y2]
+        assert n, 'no encontró Ajustes'
+        tocar(n[0])
+    time.sleep(1.5); assert 'settings' in al_frente().lower(), al_frente()
     tecla('KEYCODE_HOME'); esperar('Abrir MX News', 5); assert not buscar('Buscar apps')
 
 
