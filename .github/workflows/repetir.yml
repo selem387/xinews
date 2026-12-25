@@ -5,7 +5,7 @@ jobs:
   repetir:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    strategy: { fail-fast: false, matrix: { api: [33, 36], vez: [1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { api: [33, 36, 36], vez: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -23,4 +23,4 @@ jobs:
       - if: always()
         name: Lo que pasó alrededor de cada falla
         run: |
-          grep -aE 'configuration_changed|wm_finish_activity|wm_destroy_activity|wm_relaunch|wm_create_activity|wm_set_resumed|am_proc_died|am_kill|wm_new_intent|input_focus|RequestRole|PermissionController|am_crash|am_anr|wm_on_top_resumed|ConfigChange' salida/eventos.txt | cut -c1-260 | tail -n +1 | head -900
+          grep -aE 'configuration_changed|wm_finish_activity|wm_destroy_activity|wm_relaunch|wm_create_activity|wm_set_resumed|am_proc_died|am_kill|wm_new_intent|input_focus|input_interaction|motion|RequestRole|PermissionController|am_crash|am_anr|wm_on_top_resumed|ConfigChange' salida/eventos.txt | cut -c1-260 | tail -n +1 | head -6000
