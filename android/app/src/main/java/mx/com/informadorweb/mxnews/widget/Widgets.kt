@@ -24,6 +24,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import mx.com.informadorweb.mxnews.R
 import mx.com.informadorweb.mxnews.app
 import mx.com.informadorweb.mxnews.datos.Anuncio
@@ -46,30 +50,58 @@ class Widget44 : WidgetNoticias()
 abstract class WidgetNoticias : AppWidgetProvider() {
     override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
         Refresco.programar(c)
-        Refresco.ahora(c)
-        enSegundoPlano(c) { Pintor.pintar(c, m, javaClass, ids) }
+        enSegundoPlano(c) {
+            Pintor.pintar(c, m, javaClass, ids)
+            // Se intenta en este momento; si tarda o no hay red, queda encargado al sistema.
+            if (withTimeoutOrNull(8_500) { Refresco.traer(c) } != true) Refresco.ahora(c)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) =
         enSegundoPlano(c) { Pintor.pintar(c, m, javaClass, intArrayOf(id)) }
 
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == ACCION_REFRESCAR) Refresco.ahora(c) else super.onReceive(c, i)
+        if (i.action == ACCION_REFRESCAR) enSegundoPlano(c) { if (withTimeoutOrNull(8_500) { Refresco.traer(c) } != true) Refresco.ahora(c) }
+        else super.onReceive(c, i)
     }
 
     override fun onDisabled(c: Context) {
         if (!Refresco.hayWidgets(c)) c.getSystemService(JobScheduler::class.java).cancel(TRABAJO_PERIODICO)
     }
 
-    private fun enSegundoPlano(c: Context, tarea: () -> Unit) {
+    private fun enSegundoPlano(c: Context, tarea: suspend () -> Unit) {
         val espera = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            try { runCatching(tarea) } finally { espera.finish() }
+            try { runCatching { tarea() } } finally { espera.finish() }
         }
     }
 }
 
 object Refresco {
+    private val turno = Mutex()
+
+    /** Baja la portada y sus fotos, y vuelve a dibujar los widgets. Devuelve false si hay que reintentar. */
+    suspend fun traer(c: Context): Boolean = turno.withLock {
+        if (!hayWidgets(c)) return@withLock true
+        val r = c.app.api.portada()
+        withContext(Dispatchers.IO) { Fotos.bajar(c, r.datos) }
+        val m = AppWidgetManager.getInstance(c)
+        for (clase in listOf(Widget42::class.java, Widget44::class.java)) {
+            val ids = ids(c, clase)
+            if (ids.isEmpty()) continue
+            Pintor.pintar(c, m, clase, ids)
+            // Android no avisa si el widget está a la vista: se cuenta una impresión por actualización con la pantalla encendida.
+            val anuncio = r.datos.anuncio
+            if (!r.deCache && anuncio != null && c.getSystemService(PowerManager::class.java).isInteractive) {
+                c.app.metricas.impresionWidget(anuncio.id, Pintor.superficie(clase))
+            }
+        }
+        !r.deCache
+    }
+
+    /** Deja listas las noticias antes de que el widget exista, para que aparezca ya lleno. */
+    suspend fun preparar(c: Context) { runCatching { val r = c.app.api.portada(); withContext(Dispatchers.IO) { Fotos.bajar(c, r.datos) } } }
+
     fun ids(c: Context, clase: Class<*>): IntArray =
         AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, clase))
 
@@ -98,7 +130,7 @@ class RefrescoJob : JobService() {
 
     override fun onStartJob(p: JobParameters): Boolean {
         enCurso[p.jobId] = ambito.launch {
-            val bien = runCatching { refrescar() }.getOrDefault(false)
+            val bien = runCatching { Refresco.traer(this@RefrescoJob) }.getOrDefault(false)
             jobFinished(p, !bien)
         }
         return true
@@ -106,24 +138,6 @@ class RefrescoJob : JobService() {
 
     override fun onStopJob(p: JobParameters): Boolean { enCurso.remove(p.jobId)?.cancel(); return true }
     override fun onDestroy() { ambito.cancel(); super.onDestroy() }
-
-    private suspend fun refrescar(): Boolean {
-        if (!Refresco.hayWidgets(this)) return true
-        val r = app.api.portada()
-        Fotos.bajar(this, r.datos)
-        val m = AppWidgetManager.getInstance(this)
-        for (clase in listOf(Widget42::class.java, Widget44::class.java)) {
-            val ids = Refresco.ids(this, clase)
-            if (ids.isEmpty()) continue
-            Pintor.pintar(this, m, clase, ids)
-            // Android no avisa si el widget está a la vista: se cuenta una impresión por actualización con la pantalla encendida.
-            val anuncio = r.datos.anuncio
-            if (!r.deCache && anuncio != null && getSystemService(PowerManager::class.java).isInteractive) {
-                app.metricas.impresionWidget(anuncio.id, Pintor.superficie(clase))
-            }
-        }
-        return !r.deCache
-    }
 }
 
 /** Fotos ya reducidas, en disco: el widget se vuelve a dibujar sin red al reiniciar o cambiar de tamaño. */

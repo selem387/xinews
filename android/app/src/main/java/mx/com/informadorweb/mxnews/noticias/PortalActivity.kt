@@ -22,6 +22,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import mx.com.informadorweb.mxnews.ui.Tema
 import mx.com.informadorweb.mxnews.widget.Refresco
 import mx.com.informadorweb.mxnews.widget.Widget42
@@ -41,7 +43,10 @@ class PortalActivity : ComponentActivity() {
         super.onCreate(s)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         pila.addAll(s?.getStringArrayList("pila") ?: arrayListOf(rutaDe(intent) ?: "portal"))
-        if (Refresco.hayWidgets(this)) Refresco.programar(this)
+        lifecycleScope.launch {
+            if (Refresco.hayWidgets(this@PortalActivity)) { Refresco.programar(this@PortalActivity); runCatching { Refresco.traer(this@PortalActivity) } }
+            else Refresco.preparar(this@PortalActivity)
+        }
         setContent {
             Tema {
                 val estados = rememberSaveableStateHolder()

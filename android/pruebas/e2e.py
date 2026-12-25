@@ -44,17 +44,17 @@ def nodos():
     return []
 
 
-def buscar(patron, pkg=None, lista=None):
+def buscar(patron, pkg=None, lista=None, fuera=False):
     r = re.compile(patron, re.I)
     for n in (nodos() if lista is None else lista):
-        if (r.search(n.texto) or r.search(n.desc)) and (pkg is None or n.pkg == pkg):
+        if (r.search(n.texto) or r.search(n.desc)) and (pkg is None or n.pkg == pkg) and not (fuera and n.pkg == PKG):
             return n
 
 
-def esperar(patron, t=25, pkg=None):
+def esperar(patron, t=25, pkg=None, fuera=False):
     fin = time.time() + t
     while True:
-        n = buscar(patron, pkg)
+        n = buscar(patron, pkg, fuera=fuera)
         if n:
             return n
         if time.time() > fin:
@@ -98,7 +98,7 @@ def paso(nombre):
             err = f'{type(e).__name__}: {e}'
             foto('FALLA-' + re.sub(r'\W+', '-', nombre)[:50])
         resultados.append((nombre, err))
-        print(('✓' if err is None else '✗'), nombre, f'({time.time() - t:.0f}s)', err or '', flush=True)
+        print(('✓' if err is None else '✗'), nombre, f'({time.time() - t:.0f}s)', (err or '')[:700], flush=True)
         return f
     return deco
 
@@ -130,8 +130,8 @@ def _():
     tocar(esperar('^Activar$', pkg=PKG)); time.sleep(1.5)
     if SDK >= 29:
         foto('02-permiso-inicio')
-        tocar(esperar('MX News'))
-        tocar(esperar('predeterminad[ao]$|set as default|^aceptar$|^ok$'))
+        tocar(esperar('^MX News( Inicio)?$', fuera=True)); foto('02b-elegido')
+        tocar(esperar('^(hacer|establecer|usar).*predeterminad[ao]$|^set as default$|^aceptar$|^ok$', fuera=True))
     else:
         foto('02-permiso-inicio')
         n = buscar('inicio|home app')
@@ -143,6 +143,10 @@ def _():
     esperar('Abrir MX News', pkg=PKG)
     assert 'HomeActivity' in al_frente(), al_frente()
     time.sleep(3); foto('03-inicio')
+
+
+if 'HomeActivity' not in al_frente():  # para que un fallo aquí no tape lo que sigue
+    tecla('KEYCODE_BACK'); sh(f'cmd package set-home-activity {PKG}/.lanzador.HomeActivity', ok=False); tecla('KEYCODE_HOME')
 
 
 @paso('deslizar a la derecha abre la pantalla menos uno')
