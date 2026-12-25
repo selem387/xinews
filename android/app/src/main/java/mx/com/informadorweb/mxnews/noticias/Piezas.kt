@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -78,11 +79,18 @@ fun Marca(tam: TextUnit, color: Color, modifier: Modifier = Modifier) = Text(
     modifier, color = color, style = titular(tam),
 )
 
+/** Quien apagó las animaciones en su teléfono no ve nada moverse solo. */
+@Composable
+fun sinAnimaciones(): Boolean {
+    val ctx = LocalContext.current
+    return remember { Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+}
+
 /** El punto solo late cuando se está viendo: en el escritorio, fuera de la vista, no debe gastar batería. */
 @Composable
 fun EnVivo(color: Color, punto: Color = color, activo: Boolean = true) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (activo) {
+        if (activo && !sinAnimaciones()) {
             val a = rememberInfiniteTransition(label = "vivo").animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "vivo")
             Box(Modifier.size(8.dp).graphicsLayer { alpha = a.value }.background(punto, CircleShape))
         } else Box(Modifier.size(8.dp).background(punto, CircleShape))

@@ -186,7 +186,7 @@ private fun LazyListScope.contenido(notas: List<Noticia>, anuncios: List<Anuncio
         Row(Modifier.fillMaxWidth().background(Rojo).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Text("ÚLTIMA HORA", Modifier.border(1.dp, Color.White.copy(alpha = .6f), RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 2.dp), color = Color.White, style = texto(11.sp, FontWeight.Bold))
             Text(
-                notas.take(5).joinToString("  •  ") { it.titulo }, Modifier.weight(1f).basicMarquee(iterations = Int.MAX_VALUE, velocity = 45.dp),
+                notas.take(5).joinToString("  •  ") { it.titulo }, Modifier.weight(1f).then(if (sinAnimaciones()) Modifier else Modifier.basicMarquee(iterations = Int.MAX_VALUE, velocity = 45.dp)),
                 color = Color.White, style = texto(13.5.sp, FontWeight.SemiBold), maxLines = 1,
             )
         }
