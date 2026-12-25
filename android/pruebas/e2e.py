@@ -67,7 +67,8 @@ def tocar(n):
     sh(f'input tap {n.cx} {n.cy}'); time.sleep(1.1)
 
 
-def deslizar(x1, y1, x2, y2, ms=220):
+# Con menos de medio segundo, un emulador lento pierde el movimiento y lo entrega como un toque.
+def deslizar(x1, y1, x2, y2, ms=650):
     sh(f'input swipe {int(x1)} {int(y1)} {int(x2)} {int(y2)} {ms}'); time.sleep(1.2)
 
 
@@ -162,8 +163,7 @@ def _():
         foto('02-permiso-inicio')
         tocar(esperar('^MX News Inicio$', fuera=True)); n = buscar('^siempre$', fuera=True)
         if n: tocar(n)
-    time.sleep(2); tecla('KEYCODE_HOME')
-    esperar('Abrir MX News', pkg=PKG)
+    esperar('Abrir MX News', 60, PKG)  # la app lleva sola al escritorio nuevo, sin tocar nada más
     assert 'HomeActivity' in al_frente(), al_frente()
     time.sleep(3); foto('03-inicio')
 
@@ -195,7 +195,7 @@ def _():
     tocar(n); esperar('Volver'); esperar('Xinhua ·', 20); time.sleep(2.5); foto('06-nota')
     for _ in range(14):
         if buscar('Compartir en WhatsApp'): break
-        deslizar(ANCHO / 2, ALTO * .8, ANCHO / 2, ALTO * .22, 300)
+        deslizar(ANCHO / 2, ALTO * .8, ANCHO / 2, ALTO * .22, 500)
     esperar('Compartir en WhatsApp', 3); foto('07-nota-final')
     tecla('KEYCODE_BACK')
     assert 'HomeActivity' in al_frente(), al_frente()
@@ -220,7 +220,10 @@ def _():
     if SDK < 30:  # el cursor que parpadea impide leer la pantalla en Android 9: se abre con la tecla Ir
         tecla('KEYCODE_ENTER')
     else:
-        n = [x for x in nodos() if re.fullmatch('ajustes|configuraci[oó]n|settings', x.texto, re.I) and x.pkg == PKG and x.cy > campo.y2]
+        for _ in range(8):
+            l = nodos(); n = [x for x in l if re.fullmatch('ajustes|configuraci[oó]n|settings', x.texto, re.I) and x.pkg == PKG and x.cy > campo.y2]
+            if n and not buscar('^Chrome$', lista=l): break
+            time.sleep(1)
         assert n, 'no encontró Ajustes'
         tocar(n[0])
     time.sleep(1.5); assert 'settings' in al_frente().lower(), al_frente()
@@ -284,8 +287,11 @@ def _():
 def _():
     assert previo, 'no se detectó el inicio de fábrica'
     sh(f'cmd package set-home-activity {previo}'); time.sleep(1); tecla('KEYCODE_HOME'); assert PKG not in al_frente(), al_frente()
-    sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); esperar('EN VIVO')
-    while not buscar('Más opciones'): tecla('KEYCODE_BACK')
+    sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(3)
+    for _ in range(4):
+        l = nodos()
+        if buscar('Más opciones', lista=l) and not buscar('Agregar widget', lista=l): break
+        tecla('KEYCODE_BACK'); sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1'); time.sleep(2)
     tocar(esperar('Más opciones')); tocar(esperar('Agregar widget 4×2')); time.sleep(1.5); foto('16-fabrica-permiso')
     esperar('agregar|añadir|^add', 10, fuera=True)
     tocar(max((n for n in nodos() if n.pkg != PKG and re.search('agregar|añadir|^add', n.texto, re.I)), key=lambda n: n.cy)); time.sleep(2); tecla('KEYCODE_HOME')
