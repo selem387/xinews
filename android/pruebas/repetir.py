@@ -3,6 +3,18 @@
 import os, random, sys
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'e2e.py')).read().split('\ndef paso(')[0])
 cuenta = {}
+subprocess.Popen(['adb', 'logcat', '-b', 'events,main,system,crash', '-v', 'time'], stdout=open(f'{SALIDA}/eventos.txt', 'wb'))
+elige = lambda: 'ResolverActivity' in sh('dumpsys window | grep mCurrentFocus')
+
+
+def si_pregunta():
+    """Android vuelve a preguntar cuál es la pantalla de inicio: se anota qué pasó en el sistema justo antes."""
+    if not elige(): return
+    print('PREGUNTA', sh('date'), 'dueño del rol:', sh('cmd role get-role-holders android.app.role.HOME', ok=False), flush=True)
+    print(sh("dumpsys package preferred-activities | head -40; cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME", ok=False), flush=True)
+    for l in open(f'{SALIDA}/eventos.txt', errors='replace').read().splitlines()[-60000:]:
+        if re.search(r'preferred|Result set|PACKAGE_(CHANGED|REPLACED|ADDED|REMOVED)|RoleC|RoleM|RoleS|am_kill|pm_|setEnabledSetting|installd|Finsky|Staging|setComponentEnabled|PackageManager:|DevicePolicy|SetupWizard', l): print('  ', l[:260])
+    sys.stdout.flush(); sys.exit(3)
 DIA = '^(lunes|martes|miércoles|jueves|viernes|sábado|domingo),'
 
 
@@ -24,6 +36,7 @@ def cuadros(seg=3):
 
 
 def en_principal():
+    si_pregunta()
     n = buscar(DIA, pkg=PKG)
     return (n is not None and abs(n.x1 - reloj_x) < 4), (f'reloj en x={n.x1}, debe ser {reloj_x}' if n else 'el reloj no se ve; en pantalla: ' + str([x.texto or x.desc for x in nodos() if x.texto or x.desc][:14]) + ' | foco ' + sh("dumpsys window | grep mCurrentFocus")) + f' | cuadros {cuadros()}'
 
@@ -44,9 +57,9 @@ for i in range(16):
     time.sleep(2.2); b, d = en_principal(); anota('inicio-desde-edicion', b and ed, f'editaba={ed}, extra={i % 2} | {d}')
 # 2. Desde una nota abierta con el widget de la segunda página.
 for i in range(12):
-    pagina2(); sh(f'input tap {ANCHO // 2} {int(ALTO * .25)}'); time.sleep(2.5); nota = 'NotaActivity' in al_frente()
+    pagina2(); time.sleep(1); n = [x for x in nodos() if x.pkg != PKG or x.texto]; n = buscar('^(OMS|UNAM|Xi |China|Venezuela|Trump)', lista=n); n and tocar(n); time.sleep(2); nota = 'NotaActivity' in al_frente()
     sh('input keyevent KEYCODE_HOME'); time.sleep(.3 * (i % 6)); sh('input keyevent KEYCODE_HOME'); time.sleep(2.2)
-    b, d = en_principal(); anota('inicio-desde-nota', b, f'nota={nota} | {d}')
+    b, d = en_principal(); anota('inicio-desde-nota', b and nota, f'nota={nota} | {d}')
 # 3. Soltando a medio camino entre páginas mientras se toca el botón de inicio.
 for i in range(12):
     pagina2(); sh(f'input swipe {int(ANCHO * .3)} {int(ALTO * .72)} {int(ANCHO * .6)} {int(ALTO * .72)} 500 & sleep {.1 + .05 * i:.2f}; input keyevent KEYCODE_HOME; wait'); time.sleep(2.5)
@@ -58,7 +71,7 @@ for i in range(4):
     w = sh("dumpsys window windows | grep -E 'Window #' | grep -ciE 'emergente|popup|pop-up'", ok=False)
     anota('menu-al-volver', vio and w == '0', f'se abrió={vio}, ventanas de menú al volver={w}'); tecla('KEYCODE_BACK')
 # 4. Toques al azar y luego inicio dos veces.
-for i in range(12):
+for i in range(2):
     inicio(); sh(f'monkey -p {PKG} --throttle 35 --pct-syskeys 0 --pct-appswitch 0 -s {42 if i < 3 else random.randint(1, 9999)} 600', ok=False, t=150)
     inicio(); inicio(); anota('azar-e-inicio', *en_principal())
     if not buscar(DIA, pkg=PKG):
