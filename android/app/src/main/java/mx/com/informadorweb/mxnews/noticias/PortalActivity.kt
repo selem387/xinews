@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import mx.com.informadorweb.mxnews.lanzador.HomeActivity
 import mx.com.informadorweb.mxnews.ui.Tema
 import mx.com.informadorweb.mxnews.widget.Refresco
 import mx.com.informadorweb.mxnews.widget.Widget42
@@ -36,8 +38,11 @@ class PortalActivity : ComponentActivity() {
 
     private val pedirInicio = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         esInicio = esPantallaDeInicio(this)
-        if (esInicio) irAlEscritorio()
+        // Android suele abrir el escritorio nuevo por su cuenta. Entonces esta respuesta llega mucho después,
+        // cuando la persona ya volvió a abrir una nota, y no hay que sacarla de ahí.
+        if (esInicio && HomeActivity.abiertaEn < pedidoEn) irAlEscritorio()
     }
+    private var pedidoEn = 0L
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
@@ -69,7 +74,9 @@ class PortalActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         setIntent(i)
-        rutaDe(i)?.let { pila.clear(); pila.add(it) }
+        // Desde el ícono siempre se llega al portal, aunque lo último abierto fuera una nota del widget.
+        val ruta = rutaDe(i) ?: "portal".takeIf { i.action == Intent.ACTION_MAIN && pila.none { it.startsWith("portal") } }
+        ruta?.let { pila.clear(); pila.add(it) }
     }
 
     override fun onSaveInstanceState(o: Bundle) {
@@ -92,6 +99,7 @@ class PortalActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 29) {
             val roles = getSystemService(RoleManager::class.java)
             if (roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                pedidoEn = SystemClock.elapsedRealtime()
                 val bien = runCatching { pedirInicio.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME)) }.isSuccess
                 if (bien) return
             }

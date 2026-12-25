@@ -58,11 +58,10 @@ class HomeActivity : ComponentActivity() {
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
-        android.util.Log.d("MXNews", "inicio otra vez: $i")
         if (i.action == Intent.ACTION_MAIN) alInicio++
     }
 
-    override fun onStart() { super.onStart(); runCatching { repo.anfitrion.startListening() } }
+    override fun onStart() { super.onStart(); abiertaEn = android.os.SystemClock.elapsedRealtime(); runCatching { repo.anfitrion.startListening() } }
     override fun onStop() { super.onStop(); runCatching { repo.anfitrion.stopListening() } }
     override fun onDestroy() { repo.anfitrion.olvidar(); super.onDestroy() }
 
@@ -70,6 +69,8 @@ class HomeActivity : ComponentActivity() {
     override fun onActivityResult(codigo: Int, resultado: Int, datos: Intent?) {
         if (!alta.resultado(codigo, resultado)) @Suppress("DEPRECATION") super.onActivityResult(codigo, resultado, datos)
     }
+
+    companion object { /** Última vez que el escritorio salió a la vista, en tiempo del sistema. */ var abiertaEn = 0L }
 }
 
 class Acciones(

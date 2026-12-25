@@ -136,10 +136,6 @@ fun Inicio(repo: Repositorio, alta: AltaWidget, alInicio: Int, ventana: Window, 
         editando = false; cajon = false; widgets = false
         if (habiaAlgo || pager.currentPage != 1) pager.animateScrollToPage(1)
     }
-    LaunchedEffect(pager) {
-        androidx.compose.runtime.snapshotFlow { "pagina ${pager.currentPage}/${pager.pageCount} asentada ${pager.settledPage} moviendo ${pager.isScrollInProgress}" }
-            .collect { android.util.Log.d("MXNews", it) }
-    }
     // Sobre las noticias en tema claro la hora del sistema va oscura; sobre el fondo de pantalla, blanca.
     SideEffect {
         val oscuros = !oscuro && (mirandoNoticias || cajon || widgets)
