@@ -35,7 +35,7 @@ class Nodo:
 
 
 def nodos():
-    for _ in range(4):
+    for _ in range(6):
         s = adb('exec-out', 'uiautomator dump /dev/tty', ok=False).decode(errors='replace')
         i, j = s.find('<?xml'), s.rfind('</hierarchy>')
         if i >= 0 and j > 0:
@@ -134,11 +134,8 @@ def _():
         tocar(esperar('^(hacer|establecer|usar).*predeterminad[ao]$|^set as default$|^aceptar$|^ok$', fuera=True))
     else:
         foto('02-permiso-inicio')
-        n = buscar('inicio|home app')
+        tocar(esperar('^MX News Inicio$', fuera=True)); n = buscar('^siempre$', fuera=True)
         if n: tocar(n)
-        n = buscar('MX News Inicio')
-        if n: tocar(n)
-        tecla('KEYCODE_HOME')
     time.sleep(2); tecla('KEYCODE_HOME')
     esperar('Abrir MX News', pkg=PKG)
     assert 'HomeActivity' in al_frente(), al_frente()

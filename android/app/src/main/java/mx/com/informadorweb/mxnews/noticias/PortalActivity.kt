@@ -96,7 +96,9 @@ class PortalActivity : ComponentActivity() {
                 if (bien) return
             }
         }
-        abrirAjustesDeInicio(this)
+        // Antes de Android 10: si nadie está fijado, el propio sistema pregunta al ir al inicio.
+        val actual = packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+        if (actual == null || actual.activityInfo.packageName == "android") irAlEscritorio() else abrirAjustesDeInicio(this)
     }
 
     private fun agregarWidget(grande: Boolean) {
