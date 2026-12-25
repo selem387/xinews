@@ -105,7 +105,18 @@ def paso(nombre):
 
 IZQ, DER, MED = ANCHO * .12, ANCHO * .9, ALTO * .5
 a_noticias = lambda: deslizar(IZQ + ANCHO * .1, ALTO * .42, DER, ALTO * .42)
-titulos = [i['titulo'] for i in json.load(urllib.request.urlopen('https://api.xinews.informadorweb.com.mx/v1/feed?limit=24'))['items'] if i['tipo'] == 'noticia']
+
+
+def feed():
+    for i in range(8):
+        try:
+            return json.load(urllib.request.urlopen('https://api.xinews.informadorweb.com.mx/v1/feed?limit=24', timeout=12))['items']
+        except Exception as e:
+            print('la API no respondió, se reintenta:', e, flush=True); time.sleep(6)
+    sys.exit('la API de noticias no responde desde este equipo')
+
+
+titulos = [i['titulo'] for i in feed() if i['tipo'] == 'noticia']
 primera = re.escape(titulos[0][:28])
 una_nota = '|'.join(re.escape(t[:24]) for t in titulos)
 previo = sh("cmd shortcut get-default-launcher 2>/dev/null | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -1")
@@ -254,7 +265,10 @@ def _():
     try:
         esperar('Sin conexión', 40); esperar(una_nota, 5); foto('15-sin-conexion')
     finally:
-        sh('svc wifi enable; svc data enable'); time.sleep(6); tecla('KEYCODE_HOME')
+        sh('svc wifi enable; svc data enable'); tecla('KEYCODE_HOME')
+        for _ in range(45):
+            if 'VALIDATED' in sh("dumpsys connectivity | grep -E 'NetworkAgentInfo.*CONNECTED' | grep -v 'not validated' | head -3", ok=False): break
+            time.sleep(2)
 
 
 @paso('aguanta 600 toques al azar')

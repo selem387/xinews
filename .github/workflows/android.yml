@@ -3,7 +3,6 @@ on:
   push:
     branches: [android-app]
     paths: ['android/**', '.github/workflows/android.yml']
-concurrency: { group: android, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
   compilar:
