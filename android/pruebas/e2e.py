@@ -87,7 +87,9 @@ def al_frente():
 
 def errores():
     s = adb('logcat', '-d', '-b', 'crash', ok=False).decode(errors='replace')
-    return [b for b in s.split('FATAL EXCEPTION') if PKG in b]
+    # También cuenta "la app no responde": si pasa en la pantalla de inicio, Android olvida que estaba elegida.
+    n = adb('logcat', '-d', '-b', 'events', ok=False).decode(errors='replace')
+    return [b for b in s.split('FATAL EXCEPTION') if PKG in b] + [l for l in n.splitlines() if 'am_anr' in l and PKG in l]
 
 
 def paso(nombre):
@@ -283,6 +285,43 @@ def _():
         for _ in range(45):
             if 'VALIDATED' in sh("dumpsys connectivity | grep -E 'NetworkAgentInfo.*CONNECTED' | grep -v 'not validated' | head -3", ok=False): break
             time.sleep(2)
+
+
+def red_colgada(si):
+    """La red parece conectada pero nada contesta, como con mala señal."""
+    for t in ('iptables', 'ip6tables'):
+        for puerto in (443, 80): sh(f'{t} -w {"-I" if si else "-D"} OUTPUT -p tcp --dport {puerto} -j DROP', ok=False)
+
+
+@paso('con mala señal, tocar el widget no cierra la app')
+def _():
+    red_colgada(True)
+    try:
+        sh(f'am force-stop {PKG}'); tecla('KEYCODE_HOME'); time.sleep(3)
+        for _ in range(2):
+            sh(f'am broadcast -f 0x10000000 -n {PKG}/.widget.Widget44 -a {PKG}.REFRESCAR', ok=False); time.sleep(14)
+        assert not errores(), errores()[0][:600]
+        tecla('KEYCODE_HOME'); assert 'HomeActivity' in al_frente(), 'dejó de ser la pantalla de inicio: ' + al_frente()
+    finally: red_colgada(False)
+
+
+@paso('el menú se cierra al salir de la app')
+def _():
+    abrir = lambda: sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')
+    abrir(); tocar(esperar('Más opciones', pkg=PKG)); esperar('Agregar widget 4×2'); tecla('KEYCODE_HOME'); time.sleep(1); abrir(); time.sleep(2.5)
+    esperar('Más opciones', pkg=PKG)  # con el menú abierto encima, la app de abajo no se alcanza a leer
+    assert not buscar('Agregar widget 4×2'), 'el menú siguió abierto'
+    tecla('KEYCODE_HOME')
+
+
+@paso('el botón de inicio regresa aunque haya un dedo en la pantalla')
+def _():
+    if SDK < 30: return  # antes de Android 11 no hay forma de dejar un dedo apoyado desde fuera
+    y = int(ALTO * .72); dedo = lambda a, x: sh(f'input motionevent {a} {int(ANCHO * x)} {y}')
+    deslizar(DER, y, IZQ, y, 300)
+    dedo('DOWN', .5); dedo('MOVE', .46); dedo('MOVE', .4); dedo('MOVE', .45)
+    try: tecla('KEYCODE_HOME'); time.sleep(1); esperar('^(lunes|martes|miércoles|jueves|viernes|sábado|domingo),', 5, PKG)
+    finally: dedo('UP', .45); time.sleep(1); tecla('KEYCODE_HOME')
 
 
 @paso('aguanta 600 toques al azar')

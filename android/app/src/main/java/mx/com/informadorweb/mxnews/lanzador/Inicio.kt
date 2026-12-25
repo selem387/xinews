@@ -87,7 +87,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -132,9 +135,12 @@ fun Inicio(repo: Repositorio, alta: AltaWidget, alInicio: Int, ventana: Window, 
     }
     LaunchedEffect(alInicio) {
         if (alInicio == 0) return@LaunchedEffect
-        val habiaAlgo = editando || cajon || widgets
         editando = false; cajon = false; widgets = false
-        if (habiaAlgo || pager.currentPage != 1) pager.animateScrollToPage(1)
+        val fuera = { pager.currentPage != 1 || pager.currentPageOffsetFraction != 0f }
+        // Otro toque al botón o un dedo en la pantalla pueden cortar la animación a medio camino:
+        // el botón de inicio siempre termina en la página principal.
+        if (fuera()) try { pager.animateScrollToPage(1) } catch (e: CancellationException) { currentCoroutineContext().ensureActive() }
+        if (fuera()) pager.requestScrollToPage(1)
     }
     // Sobre las noticias en tema claro la hora del sistema va oscura; sobre el fondo de pantalla, blanca.
     SideEffect {

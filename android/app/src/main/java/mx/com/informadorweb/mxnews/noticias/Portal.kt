@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
+import androidx.lifecycle.compose.LifecycleStartEffect
 import mx.com.informadorweb.mxnews.R
 import mx.com.informadorweb.mxnews.app
 import mx.com.informadorweb.mxnews.datos.Anuncio
@@ -128,6 +129,7 @@ fun Portal(categoria: String?, esInicio: Boolean, abrir: (String) -> Unit, activ
 @Composable
 private fun Cabecera(activa: String, abrir: (String) -> Unit, activarInicio: () -> Unit, agregarWidget: (Boolean) -> Unit) {
     var menu by remember { mutableStateOf(false) }
+    LifecycleStartEffect(Unit) { onStopOrDispose { menu = false } } // al volver a la app el menú no sigue abierto encima
     Column(Modifier.fillMaxWidth().background(Marino).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             Marca(25.sp, Color.White, Modifier.weight(1f))

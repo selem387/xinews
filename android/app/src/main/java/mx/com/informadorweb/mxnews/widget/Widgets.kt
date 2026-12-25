@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -52,8 +53,7 @@ abstract class WidgetNoticias : AppWidgetProvider() {
         Refresco.programar(c)
         enSegundoPlano(c) {
             Pintor.pintar(c, m, javaClass, ids)
-            // Se intenta en este momento; si tarda o no hay red, queda encargado al sistema.
-            if (withTimeoutOrNull(8_500) { Refresco.traer(c) } != true) Refresco.ahora(c)
+            Refresco.intentar(c)
         }
     }
 
@@ -61,7 +61,7 @@ abstract class WidgetNoticias : AppWidgetProvider() {
         enSegundoPlano(c) { Pintor.pintar(c, m, javaClass, intArrayOf(id)) }
 
     override fun onReceive(c: Context, i: Intent) {
-        if (i.action == ACCION_REFRESCAR) enSegundoPlano(c) { if (withTimeoutOrNull(8_500) { Refresco.traer(c) } != true) Refresco.ahora(c) }
+        if (i.action == ACCION_REFRESCAR) enSegundoPlano(c) { Refresco.intentar(c) }
         else super.onReceive(c, i)
     }
 
@@ -79,6 +79,17 @@ abstract class WidgetNoticias : AppWidgetProvider() {
 
 object Refresco {
     private val turno = Mutex()
+    private val aparte = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * Se intenta en este momento; si tarda o no hay red, queda encargado al sistema.
+     * Android da 10 segundos para contestar el toque en un widget. Una conexión colgada no se puede interrumpir,
+     * así que corre aparte: si se esperara, Android cerraría la app y dejaría de tenerla como pantalla de inicio.
+     */
+    suspend fun intentar(c: Context) {
+        val intento = aparte.async { runCatching { traer(c) }.getOrDefault(false) }
+        if (withTimeoutOrNull(5_000) { intento.await() } != true) ahora(c)
+    }
 
     /** Baja la portada y sus fotos, y vuelve a dibujar los widgets. Devuelve false si hay que reintentar. */
     suspend fun traer(c: Context): Boolean = turno.withLock {

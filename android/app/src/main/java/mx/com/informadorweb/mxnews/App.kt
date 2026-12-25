@@ -17,6 +17,7 @@ class App : Application(), SingletonImageLoader.Factory {
         OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(40, TimeUnit.SECONDS)
             .addInterceptor { c ->
                 c.proceed(c.request().newBuilder().header("User-Agent", "MXNews-Android/${BuildConfig.VERSION_NAME}").build())
             }
