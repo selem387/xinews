@@ -428,7 +428,7 @@ private fun Dock(dock: List<Elemento>, apps: List<AppInstalada>, repo: Repositor
 private fun BarraEdicion(widgets: () -> Unit, fondo: () -> Unit, inicio: () -> Unit, ajustes: () -> Unit, listo: () -> Unit) = Row(
     Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
 ) {
-    listOf("Widgets" to widgets, "Fondo" to fondo, "Inicio" to inicio, "Ajustes" to ajustes, "Listo" to listo).forEach { (t, f) ->
+    listOf("Widgets" to widgets, "Fondo" to fondo, "Otro inicio" to inicio, "Ajustes" to ajustes, "Listo" to listo).forEach { (t, f) ->
         Text(
             t, Modifier.clip(CircleShape).background(if (t == "Listo") Color.White else Marino).clickable(onClick = f).padding(horizontal = 12.dp, vertical = 9.dp),
             color = if (t == "Listo") Marino else Color.White, style = texto(13.sp, FontWeight.Bold), maxLines = 1,

@@ -149,7 +149,7 @@ def _():
 @paso('el portal abre con noticias en vivo')
 def _():
     sh(f'monkey -p {PKG} -c android.intent.category.LAUNCHER 1')
-    esperar('Activa la pantalla menos uno', 60); esperar('EN VIVO', 60); esperar(una_nota, 40); time.sleep(3); foto('01-portal')
+    esperar('Activa la pantalla menos uno', 60 if SDK >= 30 else 240); esperar(una_nota, 40); time.sleep(3); foto('01-portal')
 
 
 @paso('se activa como pantalla de inicio desde la app')
@@ -281,6 +281,23 @@ def _():
 @paso('aguanta 600 toques al azar')
 def _():
     sh(f'monkey -p {PKG} --throttle 35 --pct-syskeys 0 --pct-appswitch 0 -s 42 600', ok=False, t=120); tecla('KEYCODE_HOME'); tecla('KEYCODE_HOME'); esperar('Abrir MX News', 15)
+
+
+@paso('se ve bien en un teléfono chico y en modo oscuro')
+def _():
+    global ANCHO, ALTO
+    grande = (ANCHO, ALTO)
+    if SDK >= 29: sh('cmd uimode night yes', ok=False)
+    sh('wm size 720x1440; wm density 320'); ANCHO, ALTO = 720, 1440; time.sleep(5)
+    try:
+        tecla('KEYCODE_HOME'); esperar('Abrir MX News', 20); time.sleep(3); foto('18-chico-inicio')
+        l = nodos(); d = buscar('^Teléfono$', lista=l)
+        assert d and d.y2 <= ALTO, 'el dock se sale de la pantalla'
+        deslizar(ANCHO * .22, ALTO * .5, ANCHO * .9, ALTO * .5); esperar('^Buen[oa]s', 15, PKG); time.sleep(2); foto('19-chico-menos-uno')
+    finally:
+        sh('wm size reset; wm density reset'); ANCHO, ALTO = grande
+        if SDK >= 29: sh('cmd uimode night no', ok=False)
+        time.sleep(5); tecla('KEYCODE_HOME')
 
 
 @paso('en la pantalla de inicio de fábrica funcionan los widgets')

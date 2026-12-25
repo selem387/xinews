@@ -52,6 +52,20 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: 'capturas-${{ matrix.api }}', path: capturas }
 
+  # El APK sin esperar a los emuladores, para firmarlo fuera de GitHub.
+  apk:
+    needs: compilar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: /tmp/apk }
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout -q --orphan android-apk; git rm -rfq . ; cp /tmp/apk/app-release.apk .
+          git add -A; git commit -qm "APK de ${GITHUB_SHA::7}"; git push -qf origin android-apk
+
   # Deja el APK y las capturas en una rama aparte, para revisarlos sin entrar a los artefactos.
   publicar:
     needs: [compilar, emulador]
