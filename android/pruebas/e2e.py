@@ -293,7 +293,9 @@ def _():
         tecla('KEYCODE_HOME'); esperar('Abrir MX News', 20); time.sleep(3); foto('18-chico-inicio')
         l = nodos(); d = buscar('^Teléfono$', lista=l)
         assert d and d.y2 <= ALTO, 'el dock se sale de la pantalla'
-        deslizar(ANCHO * .22, ALTO * .5, ANCHO * .9, ALTO * .5); esperar('^Buen[oa]s', 15, PKG); time.sleep(2); foto('19-chico-menos-uno')
+        deslizar(ANCHO * .22, ALTO * .5, ANCHO * .9, ALTO * .5); esperar('^Buen[oa]s|Xinhua ·', 15, PKG)
+        assert not buscar('Abrir MX News'), 'no abrió la menos uno'  # conserva la altura donde se quedó la lectura
+        time.sleep(2); foto('19-chico-menos-uno')
     finally:
         sh('wm size reset; wm density reset'); ANCHO, ALTO = grande
         if SDK >= 29: sh('cmd uimode night no', ok=False)
