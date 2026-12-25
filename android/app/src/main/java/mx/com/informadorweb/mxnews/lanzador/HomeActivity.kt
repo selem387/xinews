@@ -58,6 +58,7 @@ class HomeActivity : ComponentActivity() {
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
+        android.util.Log.d("MXNews", "inicio otra vez: $i")
         if (i.action == Intent.ACTION_MAIN) alInicio++
     }
 

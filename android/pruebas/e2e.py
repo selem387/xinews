@@ -97,6 +97,7 @@ def paso(nombre):
         except Exception as e:  # se anota y se sigue, para ver todo lo que falla en una sola corrida
             err = f'{type(e).__name__}: {e}'
             foto('FALLA-' + re.sub(r'\W+', '-', nombre)[:50])
+            print(sh("logcat -d -v time -s ActivityTaskManager:I ActivityManager:I MXNews:D | grep -E 'START|mxnews|MXNews' | tail -14; dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'", ok=False), flush=True)
         resultados.append((nombre, err))
         print(('✓' if err is None else '✗'), nombre, f'({time.time() - t:.0f}s)', (err or '')[:700], flush=True)
         return f
