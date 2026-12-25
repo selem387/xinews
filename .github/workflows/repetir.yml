@@ -1,6 +1,6 @@
 # Repite lo que falló de forma intermitente, con el APK publicado y con el recién compilado.
 name: repetir
-on: { push: { branches: [arreglos] } }
+on: { push: { branches: [arreglos, pregunta] } }
 permissions: { contents: write }
 jobs:
   compilar:
@@ -19,7 +19,7 @@ jobs:
     needs: compilar
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { api: [33, 36], apk: [publicado, nuevo], vez: [1, 2] } }
+    strategy: { fail-fast: false, matrix: { api: [33, 36], apk: [nuevo], vez: [1, 2, 3, 4, 5, 6, 7, 8] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -35,7 +35,7 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: GUION=dedo.py bash android/pruebas/correr.sh apks/${{ matrix.apk }}.apk salida
+          script: GUION=pregunta.py bash android/pruebas/correr.sh apks/${{ matrix.apk }}.apk salida
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'r-${{ matrix.api }}-${{ matrix.apk }}-${{ matrix.vez }}', path: "salida/*.png", if-no-files-found: ignore }
