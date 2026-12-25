@@ -81,3 +81,28 @@ jobs:
           git checkout -q --orphan android-salida; git rm -rfq . ; cp -r /tmp/salida/* .
           sudo apt-get install -yq webp >/dev/null 2>&1; for f in capturas-*/*.png; do cwebp -quiet -q 80 -resize 540 0 "$f" -o "${f%.png}.webp" && rm "$f"; done
           git add -A; git commit -qm "Salida de ${GITHUB_SHA::7}"; git push -qf origin android-salida
+
+  # La descarga en https://intiviso.com/mxnews. Solo se publica si pasaron las pruebas en los tres Android.
+  # Easypanel (xinhua/mxnews-descarga) despliega solo cuando cambia la rama android-descarga.
+  descarga:
+    needs: [compilar, emulador]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar y probar la imagen
+        run: |
+          android/descarga/armar.sh /tmp/descarga
+          docker build -q -t descarga /tmp/descarga && docker run -d -p 8099:80 descarga && sleep 2
+          android/descarga/probar.sh http://localhost:8099 /tmp/descarga/MX-News.apk
+      - name: Publicar
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git fetch -q origin android-descarga || true
+          git checkout -q --orphan nueva; git rm -rfq .; cp /tmp/descarga/* .; git add -A
+          if git rev-parse -q --verify FETCH_HEAD >/dev/null && git diff --cached --quiet FETCH_HEAD; then echo "sin cambios"; exit 0; fi
+          git commit -qm "Descarga de ${GITHUB_SHA::7}"; git push -qf origin nueva:android-descarga
+      - name: Probar la liga pública
+        run: |
+          git checkout -q "$GITHUB_SHA"
+          for i in $(seq 20); do android/descarga/probar.sh https://intiviso.com /tmp/descarga/MX-News.apk && exit 0; sleep 20; done; exit 1

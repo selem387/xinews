@@ -30,3 +30,9 @@ Para que las pruebas no cuenten en las métricas: `adb shell settings put global
 ## Firma
 
 El APK de Actions lleva la llave de pruebas. El que se entrega se firma fuera de GitHub con la llave definitiva, que no está en este repositorio. El archivo firmado va en `entrega/`, y Actions prueba ese mismo archivo. Para cada versión nueva hay que subir `versionCode`.
+
+## Descarga pública
+
+https://intiviso.com/mxnews abre la página de descarga y https://intiviso.com/mxnews/MX-News.apk el archivo. Las dos ligas son fijas: sirven el APK de versión más alta de `entrega/`.
+
+Al subir un APK nuevo a la rama `android-app`, GitHub Actions lo prueba en los tres Android y solo si pasa actualiza la rama `android-descarga`, que Easypanel despliega (servicio `mxnews-descarga` del proyecto `xinhua`). `descarga/probar.sh` revisa la imagen antes de publicar y la liga pública después.

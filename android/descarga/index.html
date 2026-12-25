@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F2340">
+<title>MX News para Android</title>
+<meta name="description" content="Descarga MX News para Android: pantalla menos uno y widgets de noticias.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F2340'/%3E%3Cpath d='M0 352h512v48c0 61.9-50.1 112-112 112H112C50.1 512 0 461.9 0 400z' fill='%23C3141E'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0F2340;color:#fff;font:17px/1.5 system-ui,Roboto,Arial,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:40px 24px 48px}
+svg{width:88px;height:88px;display:block}
+h1{font-size:32px;line-height:1.15;margin:24px 0 8px}
+p{margin:0;color:#C9D3E3}
+.boton{display:block;margin:28px 0 10px;padding:18px;border-radius:14px;background:#C3141E;color:#fff;font-weight:700;font-size:19px;text-align:center;text-decoration:none}
+.boton:active{background:#9E1018}
+.boton:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.dato{font-size:14px;text-align:center}
+h2{font-size:18px;margin:36px 0 12px}
+ol{margin:0;padding-left:22px;color:#E4EAF3}
+li{margin-bottom:12px;padding-left:4px}
+#aviso{margin-top:20px;padding:14px 16px;border-radius:12px;background:#1B3558;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 512 512" role="img" aria-label="MX News"><rect width="512" height="512" rx="112" fill="#17325A"/><path d="M0 352h512v48c0 61.9-50.1 112-112 112H112C50.1 512 0 461.9 0 400z" fill="#C3141E"/><text x="256" y="300" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,Roboto Condensed,sans-serif" font-weight="700" font-size="200" fill="#fff">MX</text><text x="256" y="460" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="88" fill="#fff" letter-spacing="10">NEWS</text></svg>
+<h1>MX News para Android</h1>
+<p>Noticias en la pantalla menos uno de tu teléfono y en widgets.</p>
+<p id="aviso" hidden>Esta app es para Android. Abre esta misma página desde un teléfono Android para instalarla.</p>
+<a class="boton" href="/mxnews/MX-News.apk">Descargar la app</a>
+<p class="dato">Versión @VERSION@ · @PESO@ MB · Android 8 o más reciente</p>
+<h2>Cómo instalarla</h2>
+<ol>
+<li>Toca <b>Descargar la app</b> y abre el archivo cuando termine.</li>
+<li>Si Android lo pide, permite que tu navegador instale apps y toca <b>Instalar</b>.</li>
+<li>Abre MX News y toca <b>Activar</b> para usar la pantalla menos uno.</li>
+</ol>
+</main>
+<script>if(!/Android/i.test(navigator.userAgent))document.getElementById('aviso').hidden=false</script>
+</body>
+</html>
