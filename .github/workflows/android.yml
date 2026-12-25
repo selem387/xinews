@@ -1,0 +1,21 @@
+name: android
+on:
+  push:
+    branches: [android-app]
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; java -version 2>&1; ls -l /dev/kvm
+          for p in com/android/application/com.android.application.gradle.plugin androidx/compose/compose-bom com/android/tools/build/apksig androidx/activity/activity-compose androidx/core/core-ktx androidx/lifecycle/lifecycle-runtime-compose; do echo "$p $(curl -sL https://maven.google.com/$p/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | grep -viE 'alpha|beta|rc' | tail -6 | tr '\n' ' ')"; done
+          mkdir -p out && cd out
+          curl -s https://api.xinews.informadorweb.com.mx/v1/widget -o widget.json
+          curl -s 'https://api.xinews.informadorweb.com.mx/v1/feed?limit=24' -o feed.json
+          id=$(jq -r .destacada.id widget.json); curl -s https://api.xinews.informadorweb.com.mx/v1/news/$id -o nota.json
+          curl -s https://api.xinews.informadorweb.com.mx/v1/categorias; echo
+          jq -r '.items[]|[.tipo,.id,.categoria,.imagen,.ubicacion,.fotos,.etiqueta]|@tsv' feed.json
+          jq -r '.cuerpo_html' nota.json | head -c 1500
+          for u in $(jq -r '.items[].imagen' feed.json); do curl -sL -o /tmp/i -w "%{http_code} %{content_type} %{size_download} " $u; file -b /tmp/i | cut -c1-120; done
+      - uses: actions/upload-artifact@v4
+        with: { name: sonda, path: out }
