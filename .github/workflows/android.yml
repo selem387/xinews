@@ -13,8 +13,58 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
+        with: { cache-read-only: false }
       - name: Pruebas y APK
         working-directory: android
-        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease 2>&1 | grep -vE '^\s+at (org\.gradle|java|jdk|kotlin)|^$' | tail -150; exit ${PIPESTATUS[0]}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease 2>&1 | tail -150; exit ${PIPESTATUS[0]}
+      # Si hay un APK firmado en android/entrega, se prueba ese mismo archivo; si no, el recién compilado.
+      - run: |
+          mkdir -p salida
+          cp android/app/build/outputs/apk/release/app-release.apk salida/app-release.apk
+          if ls android/entrega/*.apk 2>/dev/null; then cp android/entrega/*.apk salida/probar.apk; else cp salida/app-release.apk salida/probar.apk; fi
+          sha256sum salida/*
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: android/app/build/outputs/apk/release/app-release.apk }
+        with: { name: apk, path: salida }
+
+  emulador:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { api: [28, 33, 36] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: bash android/pruebas/correr.sh apk/probar.apk capturas
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'capturas-${{ matrix.api }}', path: capturas }
+
+  # Deja el APK y las capturas en una rama aparte, para revisarlos sin entrar a los artefactos.
+  publicar:
+    needs: [compilar, emulador]
+    if: always() && needs.compilar.result == 'success'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/salida }
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git checkout -q --orphan android-salida; git rm -rfq . ; cp -r /tmp/salida/* .
+          sudo apt-get install -yq webp >/dev/null 2>&1; for f in capturas-*/*.png; do cwebp -quiet -q 80 -resize 540 0 "$f" -o "${f%.png}.webp" && rm "$f"; done
+          git add -A; git commit -qm "Salida de ${GITHUB_SHA::7}"; git push -qf origin android-salida

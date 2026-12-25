@@ -29,10 +29,11 @@ data class Escritorio(val elementos: List<Elemento> = emptyList(), val dock: Lis
 
     /** Primer lugar libre desde `desde`; si no hay en ninguna página, abre una nueva. */
     fun hueco(ancho: Int, alto: Int, desde: Int = 0, ignorar: Long = -1): Triple<Int, Int, Int> {
-        for (p in (desde until paginas) + (0 until desde.coerceAtMost(paginas))) {
+        if (desde >= paginas) return Triple(paginas, 0, 0)
+        for (p in (desde until paginas) + (0 until desde)) {
             for (y in 0..FILAS - alto) for (x in 0..COLUMNAS - ancho) if (cabe(p, x, y, ancho, alto, ignorar)) return Triple(p, x, y)
         }
-        return Triple(maxOf(paginas, desde), 0, 0)
+        return Triple(paginas, 0, 0)
     }
 
     fun agregar(e: Elemento, desde: Int = 0): Escritorio {
