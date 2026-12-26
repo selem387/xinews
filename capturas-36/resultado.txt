@@ -1,0 +1,24 @@
+Android 36
+OK    se instala
+OK    se actualiza sobre la versión anterior
+OK    el portal abre con noticias en vivo
+OK    se activa como pantalla de inicio desde la app
+OK    deslizar a la derecha abre la pantalla menos uno
+OK    los anuncios conservan "Ejemplo de pauta"
+OK    una nota se abre y Volver regresa a la menos uno
+OK    el botón de inicio regresa al escritorio
+OK    atrás no saca de la pantalla de inicio
+OK    deslizar hacia arriba muestra las apps, se busca y se abre una
+OK    la app agrega su widget 4×2 a esta pantalla de inicio
+OK    el selector de widgets agrega el 4×4
+OK    tocar una noticia del widget abre la nota
+OK    el escritorio se conserva al reiniciar la app
+OK    mover y quitar en el modo de edición
+OK    sin internet muestra lo último guardado
+OK    con mala señal, tocar el widget no cierra la app
+OK    el menú se cierra al salir de la app
+OK    el botón de inicio regresa aunque haya un dedo en la pantalla
+OK    aguanta 600 toques al azar
+OK    se ve bien en un teléfono chico y en modo oscuro
+OK    en la pantalla de inicio de fábrica funcionan los widgets
+OK    sin cierres inesperados
